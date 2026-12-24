@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.11.3
+
+- Alle Lizenztexte und Herkunftshinweise stehen jetzt auch im Add-on unter **⋮ → Info und Einstellungen**.
+
 ## 0.11.2
 
 - Erste öffentliche Version, mit Symbol, Logo und überarbeiteter Dokumentation.

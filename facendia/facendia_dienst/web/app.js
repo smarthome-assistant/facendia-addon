@@ -3044,7 +3044,7 @@
       gruppenTitel('Nährwerte im Tagebuch'),
       h('p', { class: 'erklaerung' }, BLS_QUELLE),
       gruppenTitel('Schriften und Symbole'),
-      h('p', { class: 'erklaerung' }, 'Schriften Nunito Sans (', h('a', { href: 'static/nunito-sans-OFL.txt', target: '_blank', rel: 'noopener' }, 'Lizenz'), ') und Caveat (', h('a', { href: 'static/caveat-OFL.txt', target: '_blank', rel: 'noopener' }, 'Lizenz'), '), SIL Open Font License. Symbole der Artikel: eigene Zeichnungen. Bedienzeichen: Material-Symbole von Google, Apache-Lizenz 2.0.'),
+      h('p', { class: 'erklaerung' }, 'Schriften Nunito Sans (', h('a', { href: 'static/nunito-sans-OFL.txt', target: '_blank', rel: 'noopener' }, 'Lizenz'), ') und Caveat (', h('a', { href: 'static/caveat-OFL.txt', target: '_blank', rel: 'noopener' }, 'Lizenz'), '), SIL Open Font License. Symbole der Artikel: eigene Zeichnungen. Bedienzeichen: Material-Symbole von Google, Apache-Lizenz 2.0. ', h('a', { href: 'static/lizenzen.txt', target: '_blank', rel: 'noopener' }, 'Alle Lizenztexte')),
       h('div', { class: 'unten' }));
   };
 

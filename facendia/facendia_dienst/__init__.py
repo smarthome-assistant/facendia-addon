@@ -14,6 +14,6 @@ Seit 0.7.0 lassen sich Gesundheitsdaten nach Person trennen (``FACENDIA_HEALTH_P
 Start: ``python -m facendia_dienst`` (siehe ``__main__.py``).
 """
 
-__version__ = "0.11.2"
+__version__ = "0.11.3"
 PROTOCOL_VERSION = 1
 SERVICE_NAME = "facendia"

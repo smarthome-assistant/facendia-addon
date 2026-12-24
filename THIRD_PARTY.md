@@ -5,7 +5,7 @@
 | Bundeslebensmittelschlüssel (BLS) 4.0 | `facendia_dienst/web/bls_foods.tsv`, Auszug, Werte gerundet | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.de) |
 | Nunito Sans | Schrift | SIL Open Font License 1.1 (`facendia_dienst/web/nunito-sans-OFL.txt`) |
 | Caveat | Schrift | SIL Open Font License 1.1 (`facendia_dienst/web/caveat-OFL.txt`) |
-| Material Symbols (Google) | Bedienzeichen | [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0) |
+| Material Symbols (Google) | Bedienzeichen | Apache License 2.0 (Text in `facendia_dienst/web/lizenzen.txt`) |
 | aiohttp | Web-Server, wird beim Bau des Images installiert | Apache License 2.0 |
 | Home Assistant Basisimage mit Python und Alpine Linux | Grundlage des Images | jeweilige Lizenzen der Pakete |
 
