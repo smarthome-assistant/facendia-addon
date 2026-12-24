@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>Facendia</title>
+  <!-- Nur relative Pfade: die Seite liegt unter einem unbekannten Ingress-Präfix von Home Assistant. -->
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="static/style.css">
+  <script src="static/app.js" defer></script>
+</head>
+<body>
+  <a class="sprung" href="#inhalt">Zum Inhalt springen</a>
+  <div class="rahmen">
+    <header class="kopf">
+      <div class="kopf-innen">
+        <span id="kopf-links" class="kopf-teil"></span>
+        <h1 id="kopf-titel">Facendia</h1>
+        <span class="kopf-stand" id="stand" aria-live="polite"></span>
+        <span id="kopf-knoepfe" class="kopf-teil"></span>
+        <button type="button" class="symbolknopf" id="mehr-knopf" aria-label="Mehr" title="Mehr" aria-haspopup="menu"></button>
+      </div>
+    </header>
+    <nav class="leiste" id="leiste" aria-label="Bereiche"></nav>
+    <main id="inhalt" class="inhalt" tabindex="-1">
+      <p class="leer">Lädt …</p>
+    </main>
+  </div>
+  <div id="meldungen" class="meldungen" aria-live="assertive"></div>
+  <noscript><p class="leer">Für diese Seite muss JavaScript eingeschaltet sein.</p></noscript>
+</body>
+</html>

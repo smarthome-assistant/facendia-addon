@@ -1,0 +1,24 @@
+name: Fehler oder Frage
+description: Etwas funktioniert nicht oder ist unklar
+body:
+  - type: markdown
+    attributes:
+      value: Dieses Issue ist öffentlich. Bitte keine Token, Adressen oder Gesundheitsdaten hineinschreiben.
+  - type: textarea
+    attributes:
+      label: Was ist passiert, und was hast du erwartet?
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Version des Add-ons
+      placeholder: "0.11.2"
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Version von Home Assistant und Gerät
+  - type: textarea
+    attributes:
+      label: Protokoll des Add-ons
+      render: text

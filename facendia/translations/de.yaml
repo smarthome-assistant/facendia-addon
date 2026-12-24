@@ -1,0 +1,31 @@
+configuration:
+  token:
+    name: Token
+    description: >-
+      Geheimer Zugangsschlüssel für die Facendia-App und die Facendia-Integration.
+      Ein langer Zufallswert, mindestens 32 Zeichen. Nach einer Änderung das Add-on
+      neu starten und den Token in App und Integration neu eintragen.
+  gesundheitsdaten:
+    name: Gesundheitsdaten abgleichen
+    description: >-
+      Aus (Vorgabe): Tagebuch, Körperwerte, Laborwerte und Zielwerte bleiben auf dem Handy; das Add-on
+      lehnt sie ab. An: Das Add-on nimmt sie von der App an und zeigt sie in der Weboberfläche. Dann
+      liegen Gesundheitsdaten im Add-on und in jeder Home-Assistant-Sicherung (auch einer Cloud-Sicherung)
+      und in der Weboberfläche für die unten genannten Benutzer sichtbar. Nach einer Änderung das
+      Add-on neu starten.
+  gesundheitsdaten_benutzer:
+    name: Benutzer mit Gesundheitsdaten
+    description: >-
+      Nur diese Home-Assistant-Benutzer sehen Gesundheitsdaten in der Oberfläche. Den Benutzernamen
+      (Anmeldename, nicht den Anzeigenamen) eintragen, Groß- und Kleinschreibung zählt nicht. Leer
+      (Vorgabe): niemand. Gilt nur, wenn „Gesundheitsdaten abgleichen“ an ist; der Abgleich der App
+      hängt nicht davon ab. Gilt nicht, wenn Gesundheitsdaten nach Person getrennt werden.
+  gesundheitsdaten_personen:
+    name: Gesundheitsdaten nach Person getrennt
+    description: >-
+      Freiwillig. Leer (Vorgabe): ein gemeinsamer Bestand. Je Person ein Eintrag mit Name, ihren
+      Home-Assistant-Anmeldenamen (durch Komma getrennt) und wahlweise einem eigenen Token für den
+      direkten Zugang. Dann bekommt jedes Handy nur die Gesundheitsdaten seiner Person; der Haupt-Token
+      bekommt keine. Vorhandene Daten gehören der ersten Person. Einzelheiten in der Dokumentation.
+network:
+  8099/tcp: Facendia-Dienst (HTTP). Von außen nur über HTTPS hinter einem Reverse-Proxy freigeben.

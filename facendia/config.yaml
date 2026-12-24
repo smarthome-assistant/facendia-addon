@@ -1,0 +1,44 @@
+name: "Facendia"
+version: "0.11.2"
+slug: "facendia"
+description: "Einkaufsliste, Essensplan, Rezepte, Aufgaben und Preise für den Haushalt, lokal und ohne Cloud. Shopping list, meal planner, recipes and to-dos (German UI)."
+image: "ghcr.io/smarthome-assistant/facendia"
+url: "https://reza-tain-smart-solutions.de/facendia/"
+arch:
+  - aarch64
+  - amd64
+# Das Home-Assistant-Basisimage bringt ein eigenes init (S6) mit.
+init: false
+startup: application
+boot: auto
+# Host-Port in den Netzwerk-Einstellungen des Add-ons änderbar oder abschaltbar.
+ports:
+  8099/tcp: 8099
+ports_description:
+  8099/tcp: "Facendia-Dienst (HTTP, Abgleich-Protokoll v1)"
+watchdog: "http://[HOST]:[PORT:8099]/api/v1/ping"
+# Weboberfläche im Seitenmenü von Home Assistant (wie Frigate), auch über Nabu Casa.
+# Der Supervisor meldet den Nutzer an und reicht die Anfragen von 172.30.32.2 an Port 8100 weiter;
+# der Dienst nimmt auf diesem Port nur Anfragen von dieser Adresse an.
+ingress: true
+ingress_port: 8100
+panel_icon: mdi:basket-outline
+panel_title: Facendia
+panel_admin: false
+# Die Daten (Datenbank, erzeugter Token) liegen im privaten Ordner /data des Add-ons;
+# er ist immer schreibbar eingebunden und Teil der Sicherung. Weitere Ordner sieht das Add-on nicht
+options:
+  gesundheitsdaten: false
+  gesundheitsdaten_benutzer: []
+  gesundheitsdaten_personen: []
+schema:
+  token: "password?"
+  gesundheitsdaten: bool
+  # Home-Assistant-Benutzernamen (Anmeldename), die Gesundheitsdaten in der Weboberfläche sehen.
+  gesundheitsdaten_benutzer:
+    - "str?"
+  # Gesundheitsdaten nach Person getrennt (seit 0.7.0, freiwillig; leer = gemeinsamer Bestand).
+  gesundheitsdaten_personen:
+    - name: str
+      benutzer: "str?"
+      token: "password?"

@@ -1,0 +1,31 @@
+configuration:
+  token:
+    name: Token
+    description: >-
+      Secret access key for the Facendia app and the Facendia integration.
+      Use a long random value of at least 32 characters. After changing it, restart
+      the add-on and enter the new token in the app and the integration.
+  gesundheitsdaten:
+    name: Sync health data
+    description: >-
+      Off (default): diary, body measurements, lab values and targets stay on the phone; the add-on
+      rejects them. On: the add-on accepts them from the app and shows them in the web interface. Health
+      data is then stored in the add-on and in every Home Assistant backup (including cloud backups) and
+      is visible in the web interface to the users listed below. Restart the add-on
+      after changing this option.
+  gesundheitsdaten_benutzer:
+    name: Users allowed to see health data
+    description: >-
+      Only these Home Assistant users see health data in the web interface. Enter the username
+      (login name, not the display name); case does not matter. Empty (default): nobody. Applies only
+      when "Sync health data" is on; syncing with the app does not depend on it. Not used when health
+      data is kept separate per person.
+  gesundheitsdaten_personen:
+    name: Health data per person
+    description: >-
+      Optional. Empty (default): one shared set. One entry per person with a name, their Home Assistant
+      usernames (comma-separated) and optionally an own token for direct access. Each phone then only
+      gets the health data of its person; the main token gets none. Existing data belongs to the first
+      person. See the documentation for details.
+network:
+  8099/tcp: Facendia service (HTTP). Expose it to the internet only via HTTPS behind a reverse proxy.

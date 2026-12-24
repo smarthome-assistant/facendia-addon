@@ -1,0 +1,37 @@
+{
+  "_hinweis": "Regeln, mit denen App (core ArtikelZuordnung.kt) und Add-on (web/app.js) Symbol und Kategorie zu frei geschriebenen Artikeln finden. Beide Dateien gleich halten (Test im Dienst). Der Name des Artikels ändert sich dadurch nie. Schreibweise der Schlüssel: klein, ä=ae, ö=oe, ü=ue, ß=ss.",
+  "trennwoerter": ["mit", "zum", "zur", "fuer", "in", "aus", "ohne", "oder"],
+  "fuellwoerter": [
+    "bio", "rote", "roter", "rotes", "roten", "gelbe", "gelber", "gelbes", "gruene", "gruener", "gruenes", "weisse", "weisser", "weisses", "schwarze", "schwarzer", "schwarzes",
+    "braune", "brauner", "braunes", "helle", "heller", "dunkle", "dunkler", "kleine", "kleiner", "kleines", "grosse", "grosser", "grosses", "junge", "junger", "reife", "reifer",
+    "frische", "frischer", "frisches", "getrocknete", "getrockneter", "getrocknetes", "gemahlene", "gemahlener", "gemahlenes", "gehackte", "gehackter", "gehacktes", "geriebene", "geriebener", "geriebenes",
+    "gehobelte", "gehobelter", "geraeucherte", "geraeucherter", "gekochte", "gekochter", "gekochtes", "tiefgekuehlte", "tiefgekuehlter", "tiefgekuehltes", "gefrorene", "gefrorener",
+    "natives", "native", "nativ", "extra", "feine", "feiner", "feines", "grobe", "grober", "zarte", "zarter", "milde", "milder", "vorwiegend", "festkochende", "mehligkochende", "neutrales", "neutrale",
+    "type", "typ", "zero", "light", "natur", "ungesalzene", "gesalzene", "ungesalzen", "gesalzen", "packung", "packungen", "flasche", "flaschen", "dose", "dosen", "glas", "beutel", "bund", "kiste", "stueck",
+    "ein", "eine", "einen", "zwei", "drei", "vier", "fuenf", "sechs", "etwas", "fuer", "noch", "tk"
+  ],
+  "endungen": ["pulver", "zehe", "zehen", "schote", "schoten", "wuerfel", "scheibe", "scheiben", "flocken", "blatt", "blaetter", "stange", "stangen", "filet", "filets", "knolle", "knollen", "koerner", "saft"],
+  "kurze": ["eis", "tee"],
+  "verwandt": {
+    "agavendicksaft": "Ahornsirup", "apfel": "Äpfel", "bacon": "Speck", "bandnudel": "Bandnudeln", "blattspinat": "TK-Spinat", "bohnen": "Grüne Bohnen", "bouillon": "Gemüsebrühe",
+    "bruehe": "Gemüsebrühe", "cayennepfeffer": "Chiliflocken", "chili": "Chilischoten", "creme fraiche": "Crème fraîche", "ei": "Eier", "erbsen": "TK-Erbsen", "estragon": "Oregano",
+    "fond": "Gemüsebrühe", "fusilli": "Penne", "geriebener kaese": "Reibekäse", "gewuerz": "Pfeffer", "hackfleisch": "Hackfleisch", "haehnchen": "Hähnchenbrust", "hefe": "Trockenhefe",
+    "huehnchen": "Hähnchenbrust", "huhn": "Hähnchenbrust", "huehnerbrust": "Hähnchenbrust", "joghurt": "Naturjoghurt", "jogurt": "Naturjoghurt", "kakao": "Backkakao", "kapern": "Oliven",
+    "keks": "Kekse", "koriander": "Petersilie", "kraeuter": "Petersilie", "kreuzkuemmel": "Kurkuma", "kuemmel": "Kurkuma", "lasagne": "TK-Fertiggericht", "limettensaft": "Zitronensaft",
+    "lorbeer": "Lorbeerblätter", "maggi": "Bratensoße", "majoran": "Oregano", "mais": "Mais (Dose)", "maisstaerke": "Speisestärke", "makkaroni": "Penne", "nudeln": "Spaghetti", "nudel": "Spaghetti", "nuesse": "Nussmischung",
+    "oel": "Rapsöl", "pasta": "Spaghetti", "petersilienwurzel": "Knollensellerie", "pilze": "Champignons", "pilz": "Champignons", "pinienkerne": "Mandeln", "pizza": "TK-Pizza", "porree": "Lauch", "pute": "Putenbrust",
+    "rigatoni": "Penne", "rindfleisch": "Rindersteak", "saft": "Orangensaft", "safran": "Kurkuma", "sahne": "Schlagsahne", "salat": "Kopfsalat", "schalotte": "Zwiebeln", "schalotten": "Zwiebeln",
+    "schinken": "Kochschinken", "schweinefleisch": "Schweineschnitzel", "sellerie": "Knollensellerie", "sojasauce": "Sojasoße", "sosse": "Bratensoße", "sprudel": "Mineralwasser", "staerke": "Speisestärke",
+    "steinpilze": "Champignons", "stevia": "Zucker", "suesskartoffel": "Süßkartoffeln", "tagliatelle": "Bandnudeln", "thymian": "Rosmarin", "toast": "Toastbrot", "tomatensauce": "Tomatensoße",
+    "vanilleschote": "Vanillezucker", "wasser": "Mineralwasser", "wein": "Weißwein", "wuerstchen": "Wiener Würstchen", "wurst": "Aufschnitt", "zwiebel": "Zwiebeln",
+    "badesalz": "Duschgel", "klopapier": "Toilettenpapier", "kuechenpapier": "Küchenrolle", "spueli": "Spülmittel", "tabs": "Spülmaschinentabs", "tempos": "Taschentücher"
+  },
+  "faelle": {
+    "Rote Paprikaschoten": "Paprika", "Rote Spitzpaprika": "Paprika", "Natives Olivenöl extra": "Olivenöl", "Gehackte Tomaten aus der Dose": "Gehackte Tomaten", "Kichererbsen aus der Dose, Abtropfgewicht": "Kichererbsen (Dose)",
+    "Penne, Kochzeit 11 Minuten": "Penne", "Weizenmehl Type 405": "Mehl", "Vorwiegend festkochende Kartoffeln": "Kartoffeln", "Kleine braune Champignons": "Champignons", "Getrocknete Steinpilze": "Champignons",
+    "Griechischer Joghurt 2 %": "Griechischer Joghurt", "Bio-Zitrone, Schale abgerieben, Saft ausgepresst": "Zitronen", "Dijon-Senf": "Senf", "Gemahlener schwarzer Pfeffer": "Pfeffer", "Drei Flaschen Cola Zero": "Cola",
+    "Tiefgekühlter Blattspinat": "TK-Spinat", "Hühnerbrust": "Hähnchenbrust", "Knoblauchzehe": "Knoblauch", "Zimtpulver": "Zimt", "Safranpulver": "Kurkuma", "Vanilleeis": "Eis", "Risottoreis": "Reis", "Äpfel elster": "Äpfel",
+    "Geriebener Käse": "Reibekäse", "Für Mehl": "Mehl", "Sahne": "Schlagsahne", "Salat mit Spiegelei": "Kopfsalat", "Aldi Lasagne": "TK-Fertiggericht", "Fertiggerichte": "Fertiggericht", "Sellerie": "Knollensellerie",
+    "Milch": "Milch", "Schrauben": null, "Holzleim": null, "Preisschilder": null, "Wasserwaage": null, "": null
+  }
+}
