@@ -26,7 +26,8 @@ Für die Weboberfläche reicht das. Einen Token brauchst du erst für die Integr
 
 ## 2. Einrichtung
 
-1. Reiter **Konfiguration**: bei **Token** einen eigenen, langen Zufallswert eintragen
+1. Reiter **Konfiguration**: **Nicht verwendete optionale Konfigurationsoptionen einblenden** einschalten, dann
+   bei **Token** einen eigenen, langen Zufallswert eintragen
    (mindestens 32 Zeichen, zum Beispiel aus einem Passwort-Manager). Speichern.
 2. Add-on **starten**. Im Protokoll steht „Token aus den Add-on-Optionen wird verwendet.“
 3. Prüfen: `http://<adresse-von-home-assistant>:8099/api/v1/ping` im Browser zeigt
@@ -187,7 +188,7 @@ für den Zugriff von außen bereit.
    auf der Info-Seite des Add-ons unter „Hostname“, also `http://<hostname>:8099`.
 4. **Token:** derselbe Wert wie in den Add-on-Optionen.
 
-Danach gibt es je Liste eine Entität `todo.<name der liste>`. Einträge lassen sich in der
+Danach gibt es je Liste eine Entität `todo.facendia_<name der liste>`. Einträge lassen sich in der
 To-do-Karte anlegen, abhaken, umbenennen und löschen; die App erhält die Änderung beim nächsten
 Abgleich. Änderungen aus der App erscheinen in Home Assistant nach spätestens 30 Sekunden.
 Listen selbst (anlegen, umbenennen, löschen) verwaltet die App.
