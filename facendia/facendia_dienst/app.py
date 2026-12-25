@@ -12,7 +12,7 @@ from typing import Any, Awaitable, Callable
 
 from aiohttp import web
 
-from . import PROTOCOL_VERSION, SERVICE_NAME, __version__, off, openprices, schema
+from . import PROTOCOL_VERSION, SERVICE_NAME, __version__, ki, off, openprices, schema
 from .config import Config, Person
 from .store import Store, now_ms
 
@@ -467,7 +467,9 @@ def purge_health(store: Store, person: Person | None = None) -> int:
     Inhalte oder Namen.
     """
     owner = None if person is None else person.key
-    count = store.purge_tables(schema.HEALTH_TABLES, owner)
+    # Zuerst die KI-Antworten: purge_tables baut die Datei danach neu und überschreibt den Platz.
+    count = store.purge_ki_health(None if person is None else person.users)
+    count += store.purge_tables(schema.HEALTH_TABLES, owner)
     _LOG.info(
         "Gesundheitsdaten im Add-on gelöscht (%s): %d Datensätze.",
         "alle" if person is None else "eine Person",
@@ -483,6 +485,50 @@ def no_person_error() -> ApiError:
         "Das Add-on trennt Gesundheitsdaten nach Person, dieser Zugang ist aber keiner Person "
         "zugeordnet (Option 'gesundheitsdaten_personen').",
     )
+
+
+# --- KI-Zugriff (nur lesen) --------------------------------------------------
+
+
+def _ki_user(request: web.Request) -> tuple[str, bool]:
+    """(Benutzer, Gesundheitsdaten erlaubt?) für den KI-Zugriff der Integration.
+
+    Zählt nur mit dem Haupt-Token und dem von der Integration gemeldeten Home-Assistant-Benutzer. Ohne Benutzer
+    (Sprachgerät, Automation) gibt es nichts, denn die Freigaben gelten je Benutzer.
+    """
+    config = request.app[CONFIG_KEY]
+    if not config.ki:
+        raise ApiError(403, "ki_disabled", "Der KI-Zugriff ist im Add-on ausgeschaltet (Option 'ki_zugriff').")
+    main = hmac.compare_digest(
+        request.headers.get("Authorization", "").encode("utf-8"), f"Bearer {config.token}".encode("utf-8")
+    )
+    user = request.headers.get(HEADER_HA_USER, "").strip().casefold()
+    if not main or not user:
+        raise ApiError(403, "user_unknown", "Der KI-Zugriff braucht einen angemeldeten Home-Assistant-Benutzer.")
+    return user, config.health_for_user(user)
+
+
+async def get_ki(request: web.Request) -> web.Response:
+    """Anleitung und freigegebene Datenarten dieses Benutzers."""
+    user, health = _ki_user(request)
+    store = request.app[STORE_KEY]
+    kinds = ki.allowed_kinds(store.ki_released(user), health)
+    return _json({"skill": store.ki_skill(user) or ki.DEFAULT_SKILL, "kinds": [{"id": k, "title": ki.KINDS[k][0]} for k in kinds]})
+
+
+async def get_ki_data(request: web.Request) -> web.Response:
+    """Aufzeichnungen einer freigegebenen Datenart: ``?kind=plan&from=JJJJ-MM-TT&to=JJJJ-MM-TT``."""
+    user, health = _ki_user(request)
+    store = request.app[STORE_KEY]
+    kind = request.query.get("kind", "")
+    released = store.ki_released(user)
+    if kind not in ki.allowed_kinds(released, health):
+        raise ApiError(403, "ki_not_released", "Diese Datenart hat der Benutzer nicht für die KI freigegeben.")
+    since, until = ki.parse_period(request.query.get("from"), request.query.get("to"))
+    text = ki.build_data(store, request_owner(request), ki.Selection((kind,), since, until, ki.health_connect_released(released, health)))
+    if len(text) > ki.MAX_TEXT:
+        raise ApiError(400, "too_long", "Das sind zu viele Daten. Bitte einen kürzeren Zeitraum wählen.")
+    return _json({"kind": kind, "text": text})
 
 
 async def post_health_purge(request: web.Request) -> web.Response:
@@ -681,6 +727,8 @@ def create_app(
     app.router.add_delete(f"{API}/todos/{{todo_id}}", delete_todo)
     app.router.add_get(f"{API}/meal_plan", get_meal_plan)
     app.router.add_post(f"{API}/health/purge", post_health_purge)
+    app.router.add_get(f"{API}/ki", get_ki)
+    app.router.add_get(f"{API}/ki/data", get_ki_data)
     app.router.add_get(f"{API}/foods", get_foods)
     app.router.add_post(f"{API}/foods/barcode/{{barcode}}", post_food_barcode)
     app.router.add_get(f"{API}/prices", get_prices)

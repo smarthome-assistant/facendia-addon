@@ -21,6 +21,12 @@ relative Adressen. Aufrufe:
                                 {"tables": {"a": [Datensatz, …]}}, ohne gelöschte
     PUT    /ui/api/{table}/{id} Teiländerung, Antwort = Datensatz (201 neu, 200 geändert)
     DELETE /ui/api/{table}/{id} Löschmarke, 204 (bei Liste/Rezept auch an Einträgen/Zutaten)
+    GET    /ui/api/ki           KI-Zugriff (nur mit Option „ki_zugriff“): Datenarten, Freigaben, Skill, gespeicherte
+                                Antworten des Benutzers
+    PUT    /ui/api/ki/access    {"kinds": […], "healthConnect": bool}: Datenarten für die eigene KI freigeben
+    PUT    /ui/api/ki/skill     {"text": … oder null (= Vorgabe)}
+    GET    /ui/api/ki/preview   ?from=…&to=…: was die KI aus den freigegebenen Datenarten lesen kann
+    POST   /ui/api/ki/notes     {"source", "question", "text"} mit Datum speichern; DELETE …/notes/{id}
     POST   /ui/api/health/purge {"deleted": n}; alle Gesundheitsdaten physisch löschen,
                                 nur für freigegebene Benutzer (sonst 403)
 
@@ -41,7 +47,7 @@ from typing import Any
 
 from aiohttp import web
 
-from . import __version__, schema
+from . import __version__, ki, schema
 from .app import (
     ApiError,
     CONFIG_KEY,
@@ -233,13 +239,7 @@ def health_permitted(request: web.Request) -> bool:
     """Gesundheitstabellen in der Oberfläche: Option an UND Benutzername in der Liste der Option
     ``gesundheitsdaten_benutzer`` (ohne Groß/Klein) bzw. – bei Trennung nach Personen – einer
     Person zugeordnet. Fehlt der Kopf, ist niemand berechtigt."""
-    config = request.app[CONFIG_KEY]
-    if not config.health:
-        return False
-    if config.separate:
-        return ui_person(request) is not None
-    user = request.headers.get(HEADER_USER_NAME, "").strip().casefold()
-    return bool(user) and user in config.health_users
+    return request.app[CONFIG_KEY].health_for_user(request.headers.get(HEADER_USER_NAME))
 
 
 def allowed_tables(request: web.Request) -> frozenset[str]:
@@ -287,6 +287,8 @@ async def info(request: web.Request) -> web.Response:
             "persons": config.separate,
             "person": person.name if person is not None else None,
             "user": user,
+            # KI-Zugriff über Home Assistant eingeschaltet (seit 0.12.0)?
+            "ki": config.ki,
             "tables": sorted(allowed_tables(request)),
         }
     )
@@ -443,6 +445,96 @@ async def health_purge(request: web.Request) -> web.Response:
     return _json({"deleted": purge_health(request.app[STORE_KEY], ui_person(request))})
 
 
+# --- KI-Zugriff ---------------------------------------------------------------------
+
+
+def _ki_user(request: web.Request) -> str:
+    if not request.app[CONFIG_KEY].ki:
+        raise ApiError(403, "ki_disabled", "Der KI-Zugriff ist im Add-on ausgeschaltet (Option ki_zugriff).")
+    user = request.headers.get(HEADER_USER_NAME, "").strip().casefold()
+    if not user:
+        raise ApiError(403, "user_unknown", "Home Assistant hat keinen Benutzer gemeldet.")
+    return user
+
+
+def _ki_kinds(request: web.Request, user: str) -> tuple[str, ...]:
+    return ki.allowed_kinds(request.app[STORE_KEY].ki_released(user), health_permitted(request))
+
+
+def _ki_health_connect(request: web.Request, user: str) -> bool:
+    return ki.health_connect_released(request.app[STORE_KEY].ki_released(user), health_permitted(request))
+
+
+async def ki_get(request: web.Request) -> web.Response:
+    user = _ki_user(request)
+    health = health_permitted(request)
+    store = request.app[STORE_KEY]
+    own = store.ki_skill(user)
+    return _json(
+        {
+            "kinds": [{"id": k, "title": t, "health": h} for k, (t, h) in ki.KINDS.items() if health or not h],
+            "released": list(_ki_kinds(request, user)),
+            "healthConnect": _ki_health_connect(request, user),
+            "skill": own or ki.DEFAULT_SKILL,
+            "skillOwn": own is not None,
+            "notes": store.ki_notes(user, health),
+        }
+    )
+
+
+async def ki_access(request: web.Request) -> web.Response:
+    user = _ki_user(request)
+    body = await _read_json(request)
+    kinds = ki.parse_kinds(body.get("kinds") if isinstance(body, dict) else None, health_permitted(request))
+    # Ohne ausdrückliches „true“ bleibt Health Connect gesperrt; ohne Körperwerte entfällt der Zusatz.
+    extra = (ki.HEALTH_CONNECT,) if body.get("healthConnect") is True and "koerper" in kinds else ()
+    request.app[STORE_KEY].set_ki_released(user, kinds + extra)
+    return _json({"released": list(kinds), "healthConnect": bool(extra)})
+
+
+async def ki_skill(request: web.Request) -> web.Response:
+    user = _ki_user(request)
+    body = await _read_json(request)
+    text = body.get("text") if isinstance(body, dict) else ""
+    if text is not None and (not isinstance(text, str) or not text.strip() or len(text) > ki.MAX_SKILL):
+        raise ApiError(400, "invalid_request", f"Der Skill muss 1 bis {ki.MAX_SKILL} Zeichen lang sein.")
+    if text is not None and text.strip() == ki.DEFAULT_SKILL:
+        text = None  # wieder die Vorgabe, dann kommen spätere Verbesserungen an
+    request.app[STORE_KEY].set_ki_skill(user, None if text is None else text.strip())
+    return web.Response(status=204)
+
+
+async def ki_preview(request: web.Request) -> web.Response:
+    user = _ki_user(request)
+    since, until = ki.parse_period(request.query.get("from"), request.query.get("to"))
+    kinds = _ki_kinds(request, user)
+    text = ki.build_data(request.app[STORE_KEY], ui_owner(request), ki.Selection(kinds, since, until, _ki_health_connect(request, user))) if kinds else ""
+    return _json({"text": text})
+
+
+async def ki_note_save(request: web.Request) -> web.Response:
+    user = _ki_user(request)
+    body = await _read_json(request)
+    fields = {k: body.get(k, "") if isinstance(body, dict) else None for k in ("source", "question", "text")}
+    if any(not isinstance(v, str) for v in fields.values()):
+        raise ApiError(400, "invalid_request", "Die Antwort ist unvollständig.")
+    fields = {k: v.strip() for k, v in fields.items()}
+    if not fields["text"] or len(fields["text"]) > ki.MAX_TEXT or len(fields["question"]) > 2_000 or len(fields["source"]) > 100:
+        raise ApiError(400, "invalid_request", "Der Text fehlt oder ist zu lang.")
+    health = health_permitted(request)
+    store = request.app[STORE_KEY]
+    # Woraus die KI geantwortet hat, weiß das Add-on nicht. Mit freigegebenen Gesundheitsdaten zählt die Antwort dazu.
+    from_health = any(ki.KINDS[k][1] for k in _ki_kinds(request, user))
+    store.add_ki_note(user, health=from_health, scope="", **fields)
+    return _json({"notes": store.ki_notes(user, health)}, 201)
+
+
+async def ki_note_delete(request: web.Request) -> web.Response:
+    if not request.app[STORE_KEY].delete_ki_note(_ki_user(request), request.match_info["id"]):
+        raise ApiError(404, "not_found", "Antwort nicht gefunden.")
+    return web.Response(status=204)
+
+
 # --- Aufbau -----------------------------------------------------------------------
 
 
@@ -466,6 +558,13 @@ def create_ingress_app(config: Config, store: Store, web_dir: Path | None = None
     app.router.add_get(f"{UI_API}/state", state)
     app.router.add_post(f"{UI_API}/health/purge", health_purge)
     app.router.add_post(f"{UI_API}/batch", batch)
+    # Vor den allgemeinen Wegen /{table}/{id}, sonst gälte „ki“ als Tabelle.
+    app.router.add_get(f"{UI_API}/ki", ki_get)
+    app.router.add_put(f"{UI_API}/ki/skill", ki_skill)
+    app.router.add_put(f"{UI_API}/ki/access", ki_access)
+    app.router.add_get(f"{UI_API}/ki/preview", ki_preview)
+    app.router.add_post(f"{UI_API}/ki/notes", ki_note_save)
+    app.router.add_delete(f"{UI_API}/ki/notes/{{id}}", ki_note_delete)
     app.router.add_put(f"{UI_API}/{{table}}/{{id}}", put_record)
     app.router.add_delete(f"{UI_API}/{{table}}/{{id}}", delete_record)
     return app

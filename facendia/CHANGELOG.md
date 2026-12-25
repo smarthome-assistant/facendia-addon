@@ -1,5 +1,19 @@
 # Änderungen
 
+## 0.12.3
+
+- KI-Zugriff: „Einkäufe“ enthält jetzt auch die abgehakten Artikel deiner Einkaufslisten, nicht nur Artikel mit Preis.
+
+## 0.12.2
+
+- KI-Zugriff: Körperwerte aus Health Connect lassen sich zusätzlich freigeben (ab Werk aus).
+
+## 0.12.1
+
+- **KI-Zugriff** (ab Werk aus, Option „ki_zugriff“): Die KI, die du in Home Assistant eingerichtet hast, kann deine
+  Aufzeichnungen lesen, wenn du sie danach fragst. Du gibst jede Datenart einzeln frei und kannst die Anleitung für die
+  KI (den Skill) anpassen. Antworten lassen sich in Facendia mit Datum speichern. Braucht die Facendia-Integration ab 0.5.0.
+
 ## 0.11.4
 
 - Facendia ist jetzt freie Software unter der GNU Affero General Public License 3 (AGPL-3.0). Du darfst das Add-on nutzen,

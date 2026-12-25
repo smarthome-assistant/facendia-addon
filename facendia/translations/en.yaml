@@ -27,5 +27,12 @@ configuration:
       usernames (comma-separated) and optionally an own token for direct access. Each phone then only
       gets the health data of its person; the main token gets none. Existing data belongs to the first
       person. See the documentation for details.
+  ki_zugriff:
+    name: AI access
+    description: >-
+      Off (default): no AI can reach the data through Home Assistant. On: the web interface offers "KI-Zugriff" in the
+      ⋮ menu, where each user chooses which kinds of data their AI in Home Assistant may read (requires the Facendia
+      integration 0.5.0 or later). If that AI runs at an online provider, data it reads leaves your network. Restart the
+      add-on after changing this option.
 network:
   8099/tcp: Facendia service (HTTP). Expose it to the internet only via HTTPS behind a reverse proxy.

@@ -345,6 +345,7 @@
     tagebuch: { datum: heuteIso(), verlauf: false, portionen: {} },
     koerper: { reiter: 'koerper', typ: null, labor: null, tage: 90, laborJahre: 0, alle: false },
     mehr: { suche: '' },
+    ki: { daten: null, laedt: false, fehler: null, skill: null, skillOffen: false },
   };
 
   class ApiFehler extends Error {
@@ -550,6 +551,8 @@
     { id: 'preise', titel: 'Preise', symbol: 'preise' },
     { id: 'koerper', titel: 'Körper', symbol: 'koerper', nurGesundheit: true },
   ];
+  /** Ansichten, die nur über das Menü oder einen Knopf erreichbar sind. */
+  const OHNE_LEISTE = ['mehr', 'ki'];
   const ANSICHTEN = {};
 
   function sichtbareBereiche() {
@@ -578,7 +581,7 @@
   function merkeAdresse() {
     const neu = adresse();
     if (neu === jetzigeAdresse) return;
-    const unterseite = neu.includes('/') || S.bereich === 'mehr';
+    const unterseite = neu.includes('/') || OHNE_LEISTE.includes(S.bereich);
     try {
       if (unterseite && jetzigeAdresse != null) {
         history.replaceState({ ...(history.state || {}), y: window.scrollY }, '');
@@ -594,7 +597,7 @@
     const i = roh.indexOf('/');
     let b = i < 0 ? roh : roh.slice(0, i);
     if (b === 'gesundheit') b = 'koerper'; // Name des Bereichs bis Add-on 0.9.0
-    if (b !== 'mehr' && !BEREICHE.some((x) => x.id === b)) return;
+    if (!OHNE_LEISTE.includes(b) && !BEREICHE.some((x) => x.id === b)) return;
     let unter = null;
     try { unter = i < 0 ? null : decodeURIComponent(roh.slice(i + 1)) || null; } catch (e) { /* unlesbar: Übersicht */ }
     S.bereich = b;
@@ -616,7 +619,7 @@
   /** Zurück aus einer Unterseite: über den Verlauf, wenn sie von hier geöffnet wurde, sonst direkt zur Übersicht. */
   function zurueck() {
     if (history.state && history.state.unter) history.back();
-    else geheZu(S.bereich === 'mehr' ? 'einkauf' : S.bereich);
+    else geheZu(OHNE_LEISTE.includes(S.bereich) ? 'einkauf' : S.bereich);
   }
 
   let mehrEintraege = [];
@@ -644,6 +647,7 @@
       ? { id: a.dataset.fokus, start: a.selectionStart, ende: a.selectionEnd } : null;
     const scroll = window.scrollY;
     if (S.info && !S.info.health && BEREICHE.some((b) => b.id === S.bereich && b.nurGesundheit)) S.bereich = 'einkauf';
+    if (S.info && !S.info.ki && S.bereich === 'ki') S.bereich = 'einkauf';
     richteModus();
     zeichneLeiste();
     setzeKopf({ titel: 'Facendia' });
@@ -2954,7 +2958,7 @@
   /** Löschweg: alle Gesundheitsdaten im Add-on physisch löschen (POST ui/api/health/purge). */
   async function gesundheitsdatenLoeschen() {
     const ok = await bestaetige('Alle Gesundheitsdaten im Add-on löschen?',
-      'Tagebuch, Körperwerte, Laborwerte und Zielwerte werden endgültig aus dem Add-on entfernt. ' +
+      'Tagebuch, Körperwerte, Laborwerte, Zielwerte und daraus gespeicherte KI-Antworten werden endgültig aus dem Add-on entfernt. ' +
       'Bereits erstellte Home-Assistant-Sicherungen (auch in der Nabu-Casa-Cloud) enthalten sie weiter. ' +
       'Ein Handy mit eingeschaltetem Schalter „Gesundheitsdaten mit Home Assistant abgleichen“ lädt seine Daten beim nächsten Abgleich wieder hoch – vorher dort ausschalten. ' +
       'Auf den Handys bleiben die Daten erhalten.', 'Endgültig löschen');
@@ -2964,6 +2968,7 @@
       try {
         const antwort = await api('POST', 'ui/api/health/purge', {});
         for (const t of GESUNDHEIT) S.t[t] = [];
+        S.ki.daten = null;
         const n = antwort && Number.isFinite(antwort.deleted) ? antwort.deleted : 0;
         meldung(n === 1 ? 'Ein Datensatz gelöscht.' : `${n} Datensätze gelöscht.`);
       } catch (e) {
@@ -2984,6 +2989,139 @@
       h('div', { style: { marginLeft: '-12px' } }, knopf('Alle Gesundheitsdaten im Add-on löschen', 'gefahr', gesundheitsdatenLoeschen, 'loeschen')),
     ];
   }
+
+  // ---------------------------------------------------------------------------------------------
+  // KI-Zugriff: Was die eigene KI in Home Assistant lesen darf. Facendia ruft keine KI auf und wertet nichts aus; die Frage
+  // stellt der Nutzer in seiner KI, die Antwort kann er hier einfügen und mit Datum speichern.
+  // ---------------------------------------------------------------------------------------------
+
+  async function ladeKi() {
+    const k = S.ki;
+    if (k.laedt) return;
+    k.laedt = true;
+    try {
+      k.daten = await api('GET', 'ui/api/ki');
+      k.fehler = null;
+      if (k.skill == null) k.skill = k.daten.skill;
+    } catch (e) {
+      k.fehler = e.message;
+    } finally {
+      k.laedt = false;
+    }
+    if (S.bereich === 'ki') zeichne();
+  }
+  async function kiAktion(methode, pfad, daten, danach) {
+    try {
+      danach(await api(methode, pfad, daten));
+      zeichne(true);
+    } catch (e) { meldung(e.message, true); }
+  }
+  async function kiVorschau() {
+    try {
+      const { text } = await api('GET', `ui/api/ki/preview?from=${isoTag(plusTage(new Date(), -29))}&to=${heuteIso()}`);
+      fenster({ titel: 'Lesbar für deine KI', inhalt: h('div', null, h('p', { class: 'klein' }, 'Beispiel: die letzten 30 Tage aus allen freigegebenen Datenarten.'), h('div', { class: 'vorwrap klein' }, text)), knoepfe: [{ text: 'Schließen', primaer: true }] });
+    } catch (e) { meldung(e.message, true); }
+  }
+  function kiAntwortSpeichern() {
+    const quelle = h('input', { type: 'text', maxlength: 100, autocomplete: 'off' });
+    const frage = h('textarea', { rows: 2, maxlength: 2000 });
+    const text = h('textarea', { rows: 8 });
+    fenster({
+      titel: 'Antwort speichern',
+      inhalt: h('div', null, h('p', { class: 'klein' }, 'Kopiere die Antwort aus deiner KI hierher. Facendia speichert sie mit Datum und Uhrzeit.'),
+        feld('Antwort der KI', text), feld('Welche KI? (freiwillig)', quelle), feld('Deine Frage (freiwillig)', frage)),
+      knoepfe: [{ text: 'Abbrechen' }, { text: 'Mit Datum speichern', primaer: true, aktion: async () => {
+        if (!text.value.trim()) { meldung('Bitte zuerst die Antwort einfügen.', true); return false; }
+        try {
+          S.ki.daten.notes = (await api('POST', 'ui/api/ki/notes', { source: quelle.value, question: frage.value, text: text.value })).notes;
+          return true;
+        } catch (e) { meldung(e.message, true); return false; }
+      } }],
+    });
+  }
+  /** Antwort ohne Markdown-Zeichen: Überschriften und Fettes so hervorgehoben, wie die KI es gesetzt hat. */
+  function kiText(text) {
+    return h('div', { class: 'vorwrap' }, String(text).split('\n').map((roh) => {
+      const kopf = /^\s*#{1,6}\s+/.test(roh);
+      const z = roh.replace(/^\s*#{1,6}\s+/, '').replace(/^(\s*)[*-]\s+/, '$1• ');
+      const teile = z.split(/\*\*(.+?)\*\*/g).map((t, i) => (i % 2 ? h('strong', null, t) : t));
+      return h('div', { class: kopf ? 'fett' : null }, z.trim() ? teile : '\u00a0');
+    }));
+  }
+  function kiNotiz(n) {
+    return zettel({ gruppe: 'ki-' + n.id, class: 'abstand' },
+      h('h2', null, msDatumZeit(n.at) + ' Uhr'),
+      h('p', { class: 'klein', style: { margin: '0 0 8px' } }, `KI: ${n.source || 'nicht angegeben'}`, n.question ? [h('br'), `Frage: ${n.question}`] : null),
+      kiText(n.text),
+      h('p', { class: 'klein', style: { margin: '10px 0 0' } }, 'Antwort einer KI, von dir gespeichert. Facendia hat sie nicht erstellt und nicht geprüft. Sie kann falsch sein.'),
+      h('div', { style: { margin: '8px 0 0 -12px' } }, knopf('Löschen', 'text', async () => {
+        if (await bestaetige('Antwort löschen?', `Die Antwort vom ${msDatumZeit(n.at)} Uhr wird endgültig gelöscht.`)) {
+          await kiAktion('DELETE', 'ui/api/ki/notes/' + n.id, undefined, () => { S.ki.daten.notes = S.ki.daten.notes.filter((x) => x.id !== n.id); });
+        }
+      })));
+  }
+
+  ANSICHTEN.ki = function () {
+    const k = S.ki;
+    setzeKopf({ titel: 'KI-Zugriff', zurueck });
+    if (!k.daten) {
+      if (!k.fehler) ladeKi();
+      return h('div', { class: 'schmal' }, h('p', { class: 'leer' }, k.fehler || 'Lädt …'),
+        k.fehler ? knopf('Erneut versuchen', 'primaer', () => { k.fehler = null; zeichne(true); }, 'neu') : null);
+    }
+    const d = k.daten;
+    const frei = (x) => d.released.includes(x.id);
+    async function schalte(x) {
+      const an = !frei(x);
+      if (an && x.health && !(await bestaetige(`„${x.title}“ freigeben?`,
+        'Das sind Gesundheitsdaten. Fragst du deine KI danach, liest sie diese Werte. Läuft sie bei einem Anbieter im Internet, gehen sie dorthin, und es gelten dessen Bedingungen.', 'Freigeben'))) return;
+      await gibFrei(an ? [...d.released, x.id] : d.released.filter((a) => a !== x.id), d.healthConnect);
+    }
+    const gibFrei = (arten, hc) => kiAktion('PUT', 'ui/api/ki/access', { kinds: arten, healthConnect: hc }, (a) => { d.released = a.released; d.healthConnect = a.healthConnect; });
+    async function schalteHealthConnect(ev) {
+      ev.preventDefault();
+      if (!d.healthConnect && !(await bestaetige('Werte aus Health Connect freigeben?',
+        'Deine KI kann dann auch Werte lesen, die deine Handy-App aus Health Connect übernommen hat, zum Beispiel von einer Waage oder Uhr. ' +
+        'Läuft sie bei einem Anbieter im Internet, gehen die Werte dorthin. Google beschränkt die Weitergabe von Daten aus Health Connect stark. Du entscheidest das für deine eigenen Daten selbst.', 'Freigeben'))) return;
+      await gibFrei(d.released, !d.healthConnect);
+    }
+    return h('div', { class: 'schmal' },
+      zettel({ tag: 'p', papier: 'grau', gruppe: 'ki-hinweis', role: 'note', style: { margin: '0 0 12px' } },
+        'Hier legst du fest, was deine KI in Home Assistant lesen darf. Fragen stellst du dort im Chat deines Assistenten. Facendia ruft selbst keine KI auf und wertet nichts aus.'),
+      gruppenTitel('Darf gelesen werden'),
+      h('div', { class: 'chips', role: 'group', 'aria-label': 'Freigegebene Daten' }, d.kinds.map((x) => h('button', {
+        type: 'button', class: 'chip', 'aria-pressed': String(frei(x)), onclick: () => schalte(x),
+      }, x.title))),
+      h('p', { class: 'erklaerung' }, d.released.length
+        ? 'Gilt nur für dich und nur zum Lesen.' + (frei({ id: 'koerper' }) ? '' : ' Werte aus Health Connect sind nicht dabei.')
+        : 'Noch nichts freigegeben. Tippe an, was deine KI lesen darf. Es gilt nur für dich und nur zum Lesen.'),
+      frei({ id: 'koerper' }) ? h('label', { class: 'ki-zusatz' },
+        h('input', { type: 'checkbox', checked: d.healthConnect, onclick: schalteHealthConnect }),
+        h('span', null, 'Auch Körperwerte aus Health Connect', h('br'), h('span', { class: 'klein' }, 'Sonst liest deine KI nur, was du von Hand eingetragen hast.'))) : null,
+      d.released.length ? h('div', { class: 'ki-knoepfe' }, knopf('Ansehen, was lesbar ist', 'umriss', kiVorschau)) : null,
+      h('details', { class: 'ki-skill' },
+        h('summary', null, 'So verbindest du deine KI'),
+        h('ol', { class: 'ki-schritte' },
+          h('li', null, 'Facendia-Integration ab Version 0.5.0 einrichten.'),
+          h('li', null, 'In Home Assistant unter Einstellungen → Geräte & Dienste einen KI-Assistenten einrichten, zum Beispiel Anthropic, OpenAI oder Ollama (läuft auf eigener Hardware).'),
+          h('li', null, 'In den Einstellungen dieses Assistenten bei „Home Assistant steuern“ die Schnittstelle „Facendia“ auswählen.'),
+          h('li', null, 'Den Assistenten im Chat fragen, zum Beispiel: „Was gab es in den letzten zwei Wochen zum Abendessen?“')),
+        h('p', { class: 'erklaerung' }, 'Tipp: Lege dafür einen eigenen Assistenten an, der nur Facendia bekommt und keine Geräte steuert.')),
+      h('details', { class: 'ki-skill', open: k.skillOffen, ontoggle: (ev) => { k.skillOffen = ev.target.open; } },
+        h('summary', null, d.skillOwn ? 'Skill anpassen (eigene Fassung)' : 'Skill anpassen'),
+        h('p', { class: 'erklaerung' }, 'Der Skill sagt deiner KI, wie sie vorgehen soll. Er gilt nur für dich. Schreib zum Beispiel hinein, wie viele Personen mitessen, was du nicht magst oder wie lang die Antwort sein soll.'),
+        feld('Anleitung für deine KI', h('textarea', { rows: 14, maxlength: 8000, 'data-fokus': 'ki-skill', value: k.skill, oninput: (ev) => { k.skill = ev.target.value; } })),
+        knopf('Skill speichern', 'umriss', () => kiAktion('PUT', 'ui/api/ki/skill', { text: k.skill }, () => { k.skill = null; k.daten = null; meldung('Skill gespeichert.'); })),
+        d.skillOwn ? knopf('Vorgabe wiederherstellen', 'text', async () => {
+          if (await bestaetige('Vorgabe wiederherstellen?', 'Deine eigene Fassung des Skills geht dabei verloren.', 'Wiederherstellen')) {
+            await kiAktion('PUT', 'ui/api/ki/skill', { text: null }, () => { k.skill = null; k.daten = null; });
+          }
+        }) : null),
+      gruppenTitel('Gespeicherte Antworten'),
+      h('div', { class: 'ki-knoepfe' }, knopf('Antwort einfügen und speichern', 'umriss', kiAntwortSpeichern, 'plus')),
+      d.notes.length ? d.notes.map(kiNotiz) : h('p', { class: 'erklaerung' }, 'Noch keine.'),
+      h('div', { class: 'unten' }));
+  };
 
   // ---------------------------------------------------------------------------------------------
   // Mehr: Info, Einstellungen-Hinweise, eigene Lebensmittel (nur lesen)
@@ -3037,6 +3175,10 @@
             : h('div', null,
             h('p', { style: { margin: '0 0 6px' } }, 'Ausgeschaltet. Gesundheitsdaten bleiben dann nur auf dem Handy.'),
             h('p', { class: 'klein', style: { margin: 0 } }, 'Einschalten an zwei Stellen: in der App unter Einstellungen → Verbindung zum Home Assistant Add-on → „Gesundheitsdaten mit Home Assistant abgleichen“ und im Add-on unter Einstellungen → Konfiguration die Option „gesundheitsdaten“. Danach erscheinen hier „Tagebuch“ und „Körper“.')))]),
+      gruppenTitel('KI-Zugriff'),
+      h('p', { class: 'erklaerung' }, info.ki
+        ? 'Eingeschaltet. Unter ⋮ → KI-Zugriff legst du fest, was deine KI in Home Assistant lesen darf.'
+        : 'Ausgeschaltet. Mit der Add-on-Option „ki_zugriff“ kann eine KI, die du in Home Assistant eingerichtet hast, freigegebene Aufzeichnungen lesen. Danach das Add-on neu starten.'),
       gruppenTitel('Eigene und gescannte Lebensmittel'),
       h('p', { class: 'erklaerung' }, 'Werte je 100 g, bei Getränken je 100 ml. Nur zum Nachlesen; angelegt werden sie in der App.'),
       zeile, ort,
@@ -3059,6 +3201,7 @@
     mehrKnopf.append(icon('mehr'));
     mehrKnopf.addEventListener('click', () => menue(mehrKnopf, [
       ...mehrEintraege, ...(mehrEintraege.length ? ['-'] : []),
+      ...(S.info && S.info.ki ? [{ text: 'KI-Zugriff', aktion: () => { S.ki.daten = null; geheZu('ki'); } }] : []),
       { text: 'Neu laden', aktion: () => laden(false) },
       { text: 'Info und Einstellungen', aktion: () => geheZu('mehr') },
     ]));

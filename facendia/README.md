@@ -10,6 +10,8 @@ Haushaltsplaner für Home Assistant. Alles liegt auf deinem eigenen Gerät, ohne
 - **Aufgaben:** mit Fälligkeit und Wiederholung
 - **Preis-Historie:** was hat der Artikel zuletzt gekostet, und wo?
 - **Ernährungstagebuch, Körper- und Laborwerte:** freiwillig, ab Werk ausgeschaltet
+- **KI-Zugriff:** freiwillig, ab Werk ausgeschaltet; die KI, die du in Home Assistant eingerichtet hast, kann freigegebene
+  Aufzeichnungen lesen, wenn du sie danach fragst
 
 Die Oberfläche öffnet sich im Seitenmenü von Home Assistant, am Handy wie am PC, auch über Home Assistant Cloud.
 Mit der [Facendia-Integration](https://github.com/smarthome-assistant/facendia-integration) erscheinen Einkaufslisten

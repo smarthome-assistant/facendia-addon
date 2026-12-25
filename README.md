@@ -20,6 +20,8 @@ und ohne Cloud des Anbieters.**
 - **Preis-Historie:** was hat der Artikel zuletzt gekostet, und wo?
 - **Ernährungstagebuch, Körper- und Laborwerte:** freiwillig, ab Werk ausgeschaltet; reine Aufzeichnung, keine
   medizinische Beratung
+- **KI-Zugriff:** freiwillig, ab Werk ausgeschaltet; die KI, die du in Home Assistant eingerichtet hast, kann freigegebene
+  Aufzeichnungen lesen, wenn du sie danach fragst
 - **In Home Assistant:** mit der [Facendia-Integration](https://github.com/smarthome-assistant/facendia-integration)
   Einkaufslisten und Aufgaben als To-do-Listen, Essensplan als Kalender
 

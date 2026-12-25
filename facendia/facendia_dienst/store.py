@@ -74,6 +74,25 @@ class Store:
                 key   TEXT    PRIMARY KEY,
                 value INTEGER NOT NULL
             );
+            -- KI-Zugriff (seit 0.12.0): Freigaben, Anleitung und gespeicherte Antworten je HA-Benutzer, kein Abgleich.
+            CREATE TABLE IF NOT EXISTS ki_access (
+                user  TEXT PRIMARY KEY,
+                kinds TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS ki_skill (
+                user TEXT PRIMARY KEY,
+                text TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS ki_notes (
+                id       TEXT    PRIMARY KEY,
+                user     TEXT    NOT NULL,
+                at       INTEGER NOT NULL,
+                health   INTEGER NOT NULL,
+                source   TEXT    NOT NULL,
+                scope    TEXT    NOT NULL,
+                question TEXT    NOT NULL,
+                text     TEXT    NOT NULL
+            );
             """
         )
         self._migrate_owner()
@@ -473,6 +492,61 @@ class Store:
         return self._db.execute(
             f"SELECT COUNT(*) FROM records WHERE tbl IN ({marks}) AND owner = ?", [*names, owner]
         ).fetchone()[0]
+
+    # --- KI-Zugriff ------------------------------------------------------------
+
+    def ki_released(self, user: str) -> list[str]:
+        """Vom Benutzer freigegebene Datenarten; ab Werk keine."""
+        row = self._db.execute("SELECT kinds FROM ki_access WHERE user = ?", (user,)).fetchone()
+        return [] if row is None else [k for k in row["kinds"].split(",") if k]
+
+    def set_ki_released(self, user: str, kinds: Iterable[str]) -> None:
+        self._db.execute(
+            "INSERT INTO ki_access (user, kinds) VALUES (?, ?) ON CONFLICT (user) DO UPDATE SET kinds = excluded.kinds",
+            (user, ",".join(kinds)),
+        )
+
+    def ki_skill(self, user: str) -> str | None:
+        """Eigene Anweisung des Benutzers, sonst None (= Vorgabe)."""
+        row = self._db.execute("SELECT text FROM ki_skill WHERE user = ?", (user,)).fetchone()
+        return None if row is None else row["text"]
+
+    def set_ki_skill(self, user: str, text: str | None) -> None:
+        if text is None:
+            self._db.execute("DELETE FROM ki_skill WHERE user = ?", (user,))
+        else:
+            self._db.execute(
+                "INSERT INTO ki_skill (user, text) VALUES (?, ?) ON CONFLICT (user) DO UPDATE SET text = excluded.text",
+                (user, text),
+            )
+
+    def ki_notes(self, user: str, health: bool) -> list[dict[str, Any]]:
+        """Gespeicherte Antworten des Benutzers, neueste zuerst; mit Gesundheitsdaten nur, wenn ``health``."""
+        rows = self._db.execute(
+            "SELECT id, at, source, scope, question, text FROM ki_notes WHERE user = ? AND health <= ? "
+            "ORDER BY at DESC, id",
+            (user, 1 if health else 0),
+        )
+        return [dict(row) for row in rows]
+
+    def add_ki_note(
+        self, user: str, *, health: bool, source: str, scope: str, question: str, text: str
+    ) -> None:
+        self._db.execute(
+            "INSERT INTO ki_notes (id, user, at, health, source, scope, question, text) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            (secrets.token_hex(16), user, now_ms(), 1 if health else 0, source, scope, question, text),
+        )
+
+    def delete_ki_note(self, user: str, note_id: str) -> bool:
+        return self._db.execute("DELETE FROM ki_notes WHERE user = ? AND id = ?", (user, note_id)).rowcount > 0
+
+    def purge_ki_health(self, users: Iterable[str] | None = None) -> int:
+        """Löscht gespeicherte Antworten aus Gesundheitsdaten: aller Benutzer oder nur der genannten."""
+        if users is None:
+            return self._db.execute("DELETE FROM ki_notes WHERE health = 1").rowcount
+        return sum(
+            self._db.execute("DELETE FROM ki_notes WHERE health = 1 AND user = ?", (user,)).rowcount for user in users
+        )
 
     # --- Open Prices (fremde Preise, getrennt) ---------------------------------
 

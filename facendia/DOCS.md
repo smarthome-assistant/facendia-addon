@@ -10,7 +10,8 @@ Add-ons heißen in neueren Home-Assistant-Versionen „Apps“. Sie laufen nur, 
 **Handy-App:** Eine Android-App, die mit dem Add-on abgleicht, ist in Vorbereitung und noch nicht öffentlich. Das Add-on
 funktioniert ohne sie. Wo diese Anleitung „die App“ nennt, ist sie gemeint.
 
-**Was ins Internet geht:** Das Add-on fragt von sich aus nichts ab. Nur wenn die App oder ein eigener Aufruf der
+**Was ins Internet geht:** Das Add-on fragt von sich aus nichts ab. Schaltest du den KI-Zugriff ein (Abschnitt 2),
+kann deine KI in Home Assistant freigegebene Daten lesen. Sonst gilt: Nur wenn die App oder ein eigener Aufruf der
 Schnittstelle ein Produkt oder einen Preis per Barcode sucht, sendet das Add-on diesen Barcode an Open Food Facts
 (`world.openfoodfacts.org`, `prices.openfoodfacts.org`). Diese Daten stehen unter der Open Database License (ODbL),
 © Open Food Facts contributors; sie werden von Freiwilligen erfasst und können Fehler enthalten.
@@ -110,6 +111,42 @@ Sobald eine Person eingetragen ist, gilt:
 Nach einer Änderung das Add-on neu starten. Fehler in der Liste (doppelter Name, Benutzer bei
 zwei Personen, zu kurzer Token) halten das Add-on beim Start mit einer Meldung im Protokoll an.
 `GET /api/v1/ping` meldet `"persons"` (Trennung an) und `"person"` (Person des Aufrufers).
+
+### Option „KI-Zugriff“ (`ki_zugriff`, seit 0.12.1)
+
+Ab Werk aus. Damit kann eine KI, die du selbst in Home Assistant eingerichtet hast, deine Aufzeichnungen lesen, wenn du
+sie danach fragst. Facendia ruft selbst keine KI auf und wertet nichts aus.
+
+1. Option **KI-Zugriff** einschalten, speichern, Add-on neu starten. Dazu die **Facendia-Integration** ab 0.5.0
+   (Abschnitt 4).
+2. In Facendia **⋮ → KI-Zugriff** öffnen und die Datenarten antippen, die deine KI lesen darf. Ab Werk ist keine frei.
+3. In Home Assistant einen KI-Assistenten einrichten (**Einstellungen → Geräte & Dienste**, zum Beispiel Anthropic,
+   OpenAI oder Ollama auf eigener Hardware). In dessen Einstellungen bei **Home Assistant steuern** die Schnittstelle
+   **Facendia** auswählen. Tipp: ein eigener Assistent, der nur Facendia bekommt und keine Geräte steuert.
+4. Den Assistenten im Chat fragen, zum Beispiel: „Was gab es in den letzten zwei Wochen zum Abendessen?“
+
+**Andere KI-Software:** Richte in Home Assistant die Integration **Model Context Protocol Server** ein und verbinde deine
+KI-Software mit `http://<adresse-von-home-assistant>:8123/api/mcp/facendia`. Dort gibt es nur Facendia. Nötig ist ein
+Benutzer mit Administratorrechten und dessen langlebiges Zugriffstoken; behandle es wie ein Passwort. Ältere Versionen
+von Home Assistant kennen diese Adresse nicht: Wähle dort beim Einrichten nur **Facendia** aus und nimm `/api/mcp`.
+Vorsicht in neueren Versionen: `/api/mcp` ohne Zusatz gibt alle Werkzeuge frei, auch zum Steuern von Geräten.
+
+**Skill anpassen:** Der Skill ist die Anleitung für deine KI. Du kannst ihn ändern, zum Beispiel ergänzen, wie viele
+Personen mitessen, und jederzeit die Vorgabe wiederherstellen. Freigaben, Skill und gespeicherte Antworten gelten je
+Home-Assistant-Benutzer.
+
+**Was die KI lesen kann:** nur freigegebene Datenarten, nur lesend und nur für den angemeldeten Benutzer. Sprachgeräte
+und Automationen ohne Benutzer bekommen nichts. Tagebuch, Körper-, Labor- und Zielwerte gibt es nur für Benutzer mit
+Gesundheitsdaten. Körperwerte, die deine Handy-App aus Health Connect übernommen hat, sind nur dabei, wenn du sie dort
+zusätzlich freigibst; Google beschränkt die Weitergabe solcher Daten stark. Läuft die KI bei einem Anbieter im Internet, gehen gelesene
+Daten dorthin, und es gelten dessen Bedingungen.
+
+**Einkäufe** sind die abgehakten Artikel deiner Einkaufslisten und Artikel mit erfasstem Preis. Von jedem Listenartikel ist
+nur das letzte Abhaken bekannt. Setzt du ihn wieder auf die Liste oder entfernst ihn, fehlt er dort.
+
+**Antworten** kommen von deiner KI, nicht von Facendia. Sie können falsch sein und ersetzen keine ärztliche Beratung.
+Auf Wunsch fügst du sie unter **KI-Zugriff** ein und speicherst sie mit Datum. „Alle Gesundheitsdaten löschen“ entfernt
+auch Antworten, die bei freigegebenen Gesundheitsdaten gespeichert wurden.
 
 ### Gesundheitsdaten im Add-on löschen (seit 0.6.0)
 

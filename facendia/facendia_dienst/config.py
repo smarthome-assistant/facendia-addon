@@ -16,9 +16,10 @@ Umgebungsvariablen:
                           sehen (Add-on-Option "gesundheitsdaten_benutzer"); leer = niemand
     FACENDIA_HEALTH_PERSONS Personen als JSON-Liste (Add-on-Option "gesundheitsdaten_personen"), je
                           {"name": …, "benutzer": "a, b" oder [..], "token": …}; leer = keine Trennung
+    FACENDIA_KI            "1" = KI-Zugriff erlauben (Add-on-Option "ki_zugriff", Vorgabe aus)
     FACENDIA_OPTIONS_FILE  JSON-Datei mit den Schlüsseln token, port, host, max_body,
                           ingress_port, ingress_allow, gesundheitsdaten, gesundheitsdaten_benutzer,
-                          gesundheitsdaten_personen
+                          gesundheitsdaten_personen, ki_zugriff
 
 Gesundheitsdaten nach Person getrennt (seit 0.7.0): Steht mindestens eine Person in
 ``gesundheitsdaten_personen``, gehören Gesundheitsdaten immer einer Person. Die Person einer Anfrage ist
@@ -86,6 +87,7 @@ class Config:
     health: bool = False  # Gesundheitsdaten annehmen und ausgeben
     health_users: frozenset[str] = frozenset()  # HA-Benutzernamen (klein), Weboberfläche
     persons: tuple[Person, ...] = ()  # leer = Gesundheitsdaten nicht nach Person getrennt
+    ki: bool = False  # KI-Zugriff über Home Assistant erlauben
 
     @property
     def db_path(self) -> Path:
@@ -106,13 +108,22 @@ class Config:
                 return person
         return None
 
+    def health_for_user(self, user: str | None) -> bool:
+        """Darf dieser Home-Assistant-Benutzer Gesundheitsdaten sehen (Weboberfläche und KI-Zugriff)?"""
+        if not self.health:
+            return False
+        if self.separate:
+            return self.person_for_user(user) is not None
+        name = (user or "").strip().casefold()
+        return bool(name) and name in self.health_users
+
     def __repr__(self) -> str:  # der Token darf in keiner Ausgabe erscheinen
         return (
             f"Config(data_dir={str(self.data_dir)!r}, host={self.host!r}, "
             f"port={self.port}, max_body={self.max_body}, token=<verborgen>, "
             f"token_source={self.token_source!r}, ingress_port={self.ingress_port}, "
             f"ingress_allow={self.ingress_allow!r}, health={self.health}, "
-            f"health_users={sorted(self.health_users)!r}, persons={list(self.persons)!r})"
+            f"health_users={sorted(self.health_users)!r}, persons={list(self.persons)!r}, ki={self.ki})"
         )
 
 
@@ -321,4 +332,5 @@ def load_config(
         health=health,
         health_users=health_users,
         persons=persons,
+        ki=_truthy(pick(None, "FACENDIA_KI", "ki_zugriff", False)),
     )

@@ -27,5 +27,12 @@ configuration:
       Home-Assistant-Anmeldenamen (durch Komma getrennt) und wahlweise einem eigenen Token für den
       direkten Zugang. Dann bekommt jedes Handy nur die Gesundheitsdaten seiner Person; der Haupt-Token
       bekommt keine. Vorhandene Daten gehören der ersten Person. Einzelheiten in der Dokumentation.
+  ki_zugriff:
+    name: KI-Zugriff
+    description: >-
+      Aus (Vorgabe): Keine KI kommt über Home Assistant an die Daten. An: In der Weboberfläche erscheint unter ⋮ der
+      KI-Zugriff. Dort gibt jeder Benutzer für sich frei, welche Datenarten seine KI in Home Assistant lesen darf (braucht
+      die Facendia-Integration ab 0.5.0). Läuft die KI bei einem Anbieter im Internet, verlassen gelesene Daten dein Netz.
+      Nach einer Änderung das Add-on neu starten.
 network:
   8099/tcp: Facendia-Dienst (HTTP). Von außen nur über HTTPS hinter einem Reverse-Proxy freigeben.

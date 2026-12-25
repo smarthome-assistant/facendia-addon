@@ -1,5 +1,5 @@
 name: "Facendia"
-version: "0.11.4"
+version: "0.12.3"
 slug: "facendia"
 description: "Einkaufsliste, Essensplan, Rezepte, Aufgaben und Preise für den Haushalt, lokal und ohne Cloud. Shopping list, meal planner, recipes and to-dos (German UI)."
 image: "ghcr.io/smarthome-assistant/facendia"
@@ -31,6 +31,7 @@ options:
   gesundheitsdaten: false
   gesundheitsdaten_benutzer: []
   gesundheitsdaten_personen: []
+  ki_zugriff: false
 schema:
   token: "password?"
   gesundheitsdaten: bool
@@ -42,3 +43,5 @@ schema:
     - name: str
       benutzer: "str?"
       token: "password?"
+  # Lesezugriff für die eigene KI in Home Assistant, über die Facendia-Integration (seit 0.12.1).
+  ki_zugriff: bool
