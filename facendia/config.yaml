@@ -1,5 +1,5 @@
 name: "Facendia"
-version: "0.11.3"
+version: "0.11.4"
 slug: "facendia"
 description: "Einkaufsliste, Essensplan, Rezepte, Aufgaben und Preise für den Haushalt, lokal und ohne Cloud. Shopping list, meal planner, recipes and to-dos (German UI)."
 image: "ghcr.io/smarthome-assistant/facendia"

@@ -3043,6 +3043,8 @@
       hatOff ? h('p', { class: 'erklaerung abstand' }, 'Gescannte Produkte stammen aus Open Food Facts (openfoodfacts.org), Datenbank unter der Open Database License (ODbL), Inhalte unter Database Contents License.') : null,
       gruppenTitel('Nährwerte im Tagebuch'),
       h('p', { class: 'erklaerung' }, BLS_QUELLE),
+      gruppenTitel('Lizenz und Quellcode'),
+      h('p', { class: 'erklaerung' }, '© 2026 Markus Reza Tain - Smart Solutions. Freie Software unter der GNU Affero General Public License 3 (AGPL-3.0), ohne Gewährleistung, soweit gesetzlich zulässig. ', h('a', { href: 'https://github.com/smarthome-assistant/facendia-addon', target: '_blank', rel: 'noopener' }, 'Quellcode und Lizenz')),
       gruppenTitel('Schriften und Symbole'),
       h('p', { class: 'erklaerung' }, 'Schriften Nunito Sans (', h('a', { href: 'static/nunito-sans-OFL.txt', target: '_blank', rel: 'noopener' }, 'Lizenz'), ') und Caveat (', h('a', { href: 'static/caveat-OFL.txt', target: '_blank', rel: 'noopener' }, 'Lizenz'), '), SIL Open Font License. Symbole der Artikel: eigene Zeichnungen. Bedienzeichen: Material-Symbole von Google, Apache-Lizenz 2.0. ', h('a', { href: 'static/lizenzen.txt', target: '_blank', rel: 'noopener' }, 'Alle Lizenztexte')),
       h('div', { class: 'unten' }));

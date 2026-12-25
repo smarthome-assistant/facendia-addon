@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.11.4
+
+- Facendia ist jetzt freie Software unter der GNU Affero General Public License 3 (AGPL-3.0). Du darfst das Add-on nutzen,
+  ändern und weitergeben. An den Funktionen ändert sich nichts.
+
 ## 0.11.3
 
 - Alle Lizenztexte und Herkunftshinweise stehen jetzt auch im Add-on unter **⋮ → Info und Einstellungen**.

@@ -1,4 +1,7 @@
-Facendia: Lizenzen fremder Bestandteile
+Facendia: (c) 2026 Markus Reza Tain - Smart Solutions, GNU Affero General Public License 3 (AGPL-3.0-only)
+Quellcode und Lizenztext: https://github.com/smarthome-assistant/facendia-addon
+
+Lizenzen fremder Bestandteile
 
 1. Nährwerte
 Max Rubner-Institut (2025): Bundeslebensmittelschlüssel (BLS), Version 4.0 - Deutsche Nährstoffdatenbank. Karlsruhe.

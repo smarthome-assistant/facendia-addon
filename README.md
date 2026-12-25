@@ -51,7 +51,12 @@ Token und keine Gesundheitsdaten hinein. Sicherheitslücken bitte nicht als Issu
 
 ## Lizenz
 
-Kostenlos nutzbar, Weiterverkauf und Weitergabe sind nicht erlaubt. Einzelheiten in der [LICENSE](LICENSE), Lizenzen
-fremder Bestandteile in [THIRD_PARTY.md](THIRD_PARTY.md).
+Copyright (c) 2026 Markus Reza Tain - Smart Solutions. Ab Version 0.11.4 freie Software unter der
+[GNU Affero General Public License, Version 3](LICENSE) (AGPL-3.0-only): Du darfst Facendia nutzen, ändern und
+weitergeben. Wer eine geänderte Fassung weitergibt oder anderen über ein Netzwerk anbietet, muss deren Quellcode unter
+derselben Lizenz bereitstellen. Lizenzen fremder Bestandteile stehen in [THIRD_PARTY.md](THIRD_PARTY.md).
+
+Facendia dient der Organisation des Haushalts und eigenen Aufzeichnungen, stellt keine Diagnose und ersetzt keine
+ärztliche Beratung.
 
 Anbieter: Markus Reza Tain - Smart Solutions · [Impressum](https://reza-tain-smart-solutions.de/impressum/)
